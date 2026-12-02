@@ -55,11 +55,16 @@
   /* ---------- header ---------- */
   var header = $('.header');
   var progress = $('.progress');
-  var ticking = false;
+  var ticking = false, scrolled = null, maxScroll = 1;
+  // Page height is measured only on load/resize, never inside the scroll frame (avoids forced layout).
+  function measure() { maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight); }
+  measure();
+  window.addEventListener('resize', measure);
+  window.addEventListener('load', measure);
   function onScroll() {
-    header.classList.toggle('is-scrolled', window.scrollY > 20);
-    var max = document.documentElement.scrollHeight - window.innerHeight;
-    if (progress) progress.style.setProperty('--p', max > 0 ? Math.min(1, window.scrollY / max) : 0);
+    var y = window.scrollY, s = y > 20;
+    if (s !== scrolled) { scrolled = s; header.classList.toggle('is-scrolled', s); }
+    if (progress) progress.style.transform = 'scaleX(' + Math.min(1, y / maxScroll) + ')';
   }
   window.addEventListener('scroll', function () {
     if (ticking) return;
